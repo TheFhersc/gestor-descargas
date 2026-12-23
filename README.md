@@ -19,6 +19,27 @@ Descarga solo contenido que tengas derecho a guardar.
 | Calidad máxima | La del video | 4K solo si el aparato decodifica AV1; si no, 1080p |
 | Carpeta | La que elijas | Archivos › Gestor Descargas |
 
+## Cómo se usa
+
+1. Pega una o varias direcciones, separadas con `;`.
+2. Elige la calidad (o **Solo audio**) y, en **Guardar en**, la carpeta. Ahí
+   mismo puedes crear una nueva.
+3. Toca **Descargar**. Mientras baja puedes pegar otras y tocar **Agregar a la
+   cola**, cada una con su calidad y carpeta. La **✕** quita un video y
+   **Cancelar todo** detiene la cola.
+4. Lo terminado aparece en **Descargados**; desde ahí se abre. El icono del
+   reloj muestra el historial completo. Quitar un video de la lista no borra el
+   archivo.
+
+La cola de espera se pierde si cierras la app.
+
+En **Ajustes**:
+
+- **Carpeta de destino** (solo Mac): la carpeta general.
+- **Sitios compatibles**: de dónde puedes descargar.
+- **Motor de descargas**: si un sitio deja de funcionar, toca **Buscar
+  actualización** para actualizar yt-dlp sin reinstalar la app.
+
 ## Qué necesitas
 
 - Un Mac con Xcode.
@@ -28,6 +49,16 @@ Descarga solo contenido que tengas derecho a guardar.
 La app no está en ninguna tienda: cada persona la compila y la firma.
 Probada en un Mac con Apple Silicon; la versión Intel se compila pero no se ha
 ejecutado.
+
+## Descargar el proyecto
+
+```bash
+git clone https://github.com/TheFhersc/gestor-descargas.git
+```
+
+```bash
+cd gestor-descargas
+```
 
 ## Mac
 
@@ -42,6 +73,9 @@ Descarga ffmpeg, ffprobe y Deno y comprueba su suma. Solo hace falta una vez.
 ```bash
 bash scripts/probar.sh
 ```
+
+Prepara el motor de descargas y compila una versión de prueba. De paso descarga
+un video corto de YouTube para comprobar que funciona.
 
 ```bash
 bash scripts/crear_dmg.sh
