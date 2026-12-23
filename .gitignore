@@ -1,0 +1,6 @@
+Descargas/
+.DS_Store
+__pycache__/
+**/bin/ffmpeg
+**/bin/ffprobe
+**/bin/deno

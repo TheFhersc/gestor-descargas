@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Sandbox desactivado: la app se reparte fuera de la App Store, ejecuta
+	     ffmpeg y deja elegir cualquier carpeta de destino. -->
+	<key>com.apple.security.app-sandbox</key>
+	<false/>
+
+	<key>com.apple.security.cs.allow-jit</key>
+	<true/>
+
+	<!-- Necesario para que Flutter se conecte al depurador. -->
+	<key>com.apple.security.network.server</key>
+	<true/>
+
+	<!-- IMPRESCINDIBLE: conexiones salientes.
+	     Flutter NO lo pone por defecto. Sin esto yt-dlp no puede contactar
+	     con ningun sitio y la descarga se queda colgada sin dar error. -->
+	<key>com.apple.security.network.client</key>
+	<true/>
+
+	<!-- Escribir en la carpeta que el usuario elija con el selector. -->
+	<key>com.apple.security.files.user-selected.read-write</key>
+	<true/>
+
+	<!-- Escribir en ~/Descargas, que es el destino por defecto. -->
+	<key>com.apple.security.files.downloads.read-write</key>
+	<true/>
+</dict>
+</plist>

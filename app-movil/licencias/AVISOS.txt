@@ -1,0 +1,33 @@
+AVISOS DE LICENCIAS - Gestor de Descargas
+=========================================
+
+Esta app incluye y ejecuta como programas aparte ffmpeg y ffprobe 9.1,
+(c) 2000-2026 los desarrolladores de FFmpeg, compilados con --enable-gpl y
+--enable-version3. Se distribuyen bajo la GNU General Public License versión 3,
+sin ninguna garantía. El texto completo está en GPL-3.0.txt, junto a este
+archivo. El código de los binarios no se ha modificado; solo se separan por
+arquitectura y se vuelven a firmar.
+
+Código fuente correspondiente:
+  FFmpeg 9.1:              https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
+  Script de compilación
+  (con las bibliotecas
+  que incluye, como x264
+  y x265):                 https://git.martin-riedl.de/ffmpeg/build-script
+  Origen de los binarios:  https://ffmpeg.martin-riedl.de
+
+Si algún enlace deja de funcionar, pide el código fuente a quien te entregó la
+app.
+
+Otros componentes, cada uno con su licencia:
+  Deno (MIT)              https://github.com/denoland/deno
+  yt-dlp (Unlicense)      https://github.com/yt-dlp/yt-dlp
+  yt-dlp-ejs (Unlicense, incluye código MIT e ISC)
+                          https://github.com/yt-dlp/ejs
+  Python (PSF)            https://www.python.org
+  PyCryptodome (BSD y dominio público)
+                          https://github.com/Legrandin/pycryptodome
+  certifi (MPL 2.0)       https://github.com/certifi/python-certifi
+  Flutter (BSD)           https://flutter.dev
+
+Descarga solo contenido que tengas derecho a guardar.

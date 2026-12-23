@@ -1,0 +1,61 @@
+name: gestor_descargas
+description: Descarga de video en Windows, macOS, Linux, iPhone, iPad y Android.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # --- Motor Python incrustado ----------------------------------------------
+  # Empaqueta CPython y ejecuta motor.py dentro de la app.
+  # Soporta las cinco plataformas del proyecto.
+  serious_python: ^4.4.2
+
+  # --- Archivos y rutas -----------------------------------------------------
+  # Todas estas funcionan en las cinco plataformas. Es un requisito duro:
+  # una sola dependencia que no soporte escritorio rompe la compilacion de
+  # Windows, macOS y Linux por completo.
+  path_provider: ^2.1.4 # carpetas del sistema
+  file_picker: ^8.1.2 # elegir carpeta de destino
+  share_plus: ^10.0.2 # compartir el video ya descargado
+  path: ^1.9.0
+
+  # --- Estado y preferencias ------------------------------------------------
+  provider: ^6.1.2
+  shared_preferences: ^2.3.2
+  simple_icons: ^16.23.0
+
+  # --- NO incluidas a proposito ---------------------------------------------
+  #
+  # ffmpeg_kit_flutter_new  -> solo existe para Android e iOS. Declararla aqui
+  #   hace que fallen las compilaciones de Windows, macOS y Linux. En su lugar
+  #   la app usa un BINARIO de ffmpeg por plataforma, que ademas es lo que
+  #   yt-dlp espera encontrar. Ver README, seccion "ffmpeg por plataforma".
+  #
+  # receive_sharing_intent  -> solo Android e iOS. Se anade mas adelante, en
+  #   un paquete aparte condicionado por plataforma, para el menu Compartir.
+  #
+  # permission_handler      -> su soporte de escritorio es parcial y aqui no
+  #   hace falta: en escritorio el usuario elige la carpeta con el selector,
+  #   que ya concede el permiso.
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+
+  # Sin assets:
+    # El motor Python viaja dentro de la app. serious_python lo descomprime en
+    # el primer arranque y lo ejecuta desde ahi.
+    # - app/app.zip   # solo web/Emscripten; en Darwin va por SPM
+
+    # ffmpeg NO va como asset (pierde el permiso de ejecucion). En macOS lo
+    # copia scripts/incluir_ffmpeg.sh desde macos/bin/ al compilar.
+    # Windows y Linux quedan pendientes.
