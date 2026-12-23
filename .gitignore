@@ -4,3 +4,7 @@ __pycache__/
 **/bin/ffmpeg
 **/bin/ffprobe
 **/bin/deno
+
+# Lo que genera el instalador
+Instaladores/
+Gestor de Descargas - Instalar.app/

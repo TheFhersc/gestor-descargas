@@ -6,7 +6,7 @@
 #   deno:           https://github.com/denoland/deno (MIT)
 set -euo pipefail
 
-RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../app-movil" && pwd)"
 DESTINO="$RAIZ/macos/bin"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT

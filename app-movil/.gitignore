@@ -46,6 +46,3 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
-
-# DMG generados por scripts/crear_dmg.sh
-/dist/
