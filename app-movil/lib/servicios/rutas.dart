@@ -5,7 +5,7 @@ import 'carpetas.dart';
 /// Nombre legible de una carpeta, sin la ruta interna del sistema.
 String rutaAmigable(String ruta) {
   if (Platform.isIOS) {
-    const raiz = 'Archivos › Gestor Descargas › Descargas';
+    const raiz = 'Archivos › Descarga+ › Descargas';
     if (ruta.endsWith('/Documents/Descargas')) return raiz;
     final resto = Carpetas.relativaIOS(ruta);
     if (resto != null) return '$raiz › ${resto.split('/').join(' › ')}';

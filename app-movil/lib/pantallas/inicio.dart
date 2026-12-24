@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../modelos/descarga.dart';
 import '../servicios/carpetas.dart';
+import '../servicios/compartir.dart';
 import '../servicios/listas.dart';
 import '../servicios/motor_python.dart';
 import '../tema.dart';
@@ -35,6 +37,8 @@ class _PantallaInicioState extends State<PantallaInicio> {
   Descarga? _activa;
   bool _cancelando = false;
   bool _leyendo = false;
+  late final Future<void> _preferencias;
+  Future<void> _compartidos = Future.value();
   int _bien = 0;
   int _mal = 0;
 
@@ -48,15 +52,46 @@ class _PantallaInicioState extends State<PantallaInicio> {
     super.initState();
     final motor = context.read<MotorPython>();
     _sub = motor.eventos.listen(_alEvento);
-    _cargarCarpetas();
+    _preferencias = _cargarPreferencias();
     motor.iniciar().catchError((e) {
       if (mounted) _avisar('No pude arrancar el motor: $e', error: true);
+    });
+    Compartir.escuchar(_alCompartir);
+  }
+
+  Future<void> _cargarPreferencias() async {
+    final prefs = await SharedPreferences.getInstance();
+    await _cargarCarpetas();
+    if (!mounted) return;
+    setState(() {
+      _soloAudio = prefs.getBool('solo_audio') ?? false;
+      final altura = prefs.getInt('altura') ?? 0;
+      _alturaElegida = altura > 0 ? altura : null;
+    });
+  }
+
+  /// La calidad elegida se recuerda: es la que usa "Compartir".
+  Future<void> _recordarCalidad() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('solo_audio', _soloAudio);
+    await prefs.setInt('altura', _alturaElegida ?? 0);
+  }
+
+  /// Un enlace detras de otro: puede llegar otro con una lista abierta.
+  void _alCompartir(String texto) {
+    _compartidos = _compartidos.then((_) async {
+      await _preferencias;
+      if (!mounted) return;
+      await _descargarTexto(texto);
+    }).catchError((Object e) {
+      if (mounted) _avisar('No pude descargar lo compartido: $e', error: true);
     });
   }
 
   @override
   void dispose() {
     _sub?.cancel();
+    Compartir.dejarDeEscuchar();
     _texto.dispose();
     super.dispose();
   }
@@ -178,6 +213,12 @@ class _PantallaInicioState extends State<PantallaInicio> {
       return;
     }
 
+    if (_separar(entrada).isNotEmpty) _texto.clear();
+    await _descargarTexto(entrada);
+  }
+
+  /// Lo comun a pegar y a compartir. No toca el cuadro de texto.
+  Future<void> _descargarTexto(String entrada) async {
     final urls = _separar(entrada);
     if (urls.isEmpty) {
       _avisar('No reconoci ninguna direccion de video', error: true);
@@ -188,7 +229,6 @@ class _PantallaInicioState extends State<PantallaInicio> {
     final altura = _alturaElegida;
     final soloAudio = _soloAudio;
     final carpeta = _carpeta;
-    _texto.clear();
     final base = await Carpetas.base();
     if (!mounted) return;
 
@@ -521,13 +561,17 @@ class _PantallaInicioState extends State<PantallaInicio> {
             onSelected: (_) => setState(() {
               _soloAudio = false;
               _alturaElegida = e.value;
+              _recordarCalidad();
             }),
           ),
         ChoiceChip(
           avatar: const Icon(Icons.music_note_rounded, size: 18),
           label: const Text('Solo audio'),
           selected: _soloAudio,
-          onSelected: (_) => setState(() => _soloAudio = true),
+          onSelected: (_) => setState(() {
+            _soloAudio = true;
+            _recordarCalidad();
+          }),
         ),
       ],
     );

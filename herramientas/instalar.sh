@@ -1,5 +1,5 @@
 #!/bin/bash
-# Compila e instala Gestor de Descargas. Lo usa la mini app, pero también vale
+# Compila e instala Descarga+. Lo usa la mini app, pero también vale
 # desde la Terminal:
 #   instalar.sh aparatos          lista los iPhone y iPad disponibles
 #   instalar.sh mac               crea los .dmg e instala la app en este Mac
@@ -14,7 +14,7 @@ RAIZ="$(cd "$HERRAMIENTAS/.." && pwd)"
 PROYECTO="$RAIZ/app-movil"
 SALIDA="$RAIZ/Instaladores"
 DEPENDENCIAS=(-r yt-dlp==2026.12.12 -r pycryptodomex -r certifi -r yt-dlp-ejs==0.9.0)
-APP_MAC="Gestor de Descargas.app"
+APP_MAC="Descarga+.app"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
@@ -108,9 +108,9 @@ compilar_mac() {
     codesign --verify --deep --strict "$app"
     cp -R licencias "$montaje/Licencias"
     ln -s /Applications "$montaje/Applications"
-    dmg="$SALIDA/GestorDescargas-$(version)-$nombre.dmg"
+    dmg="$SALIDA/Descarga+-$(version)-$nombre.dmg"
     rm -f "$dmg"
-    hdiutil create -quiet -volname "Gestor de Descargas" -srcfolder "$montaje" -format ULFO "$dmg"
+    hdiutil create -quiet -volname "Descarga+" -srcfolder "$montaje" -format ULFO "$dmg"
   done
   instalar_mac
 }
@@ -123,7 +123,8 @@ instalar_mac() {
   [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = "1" ] && arq=AppleSilicon
   [ -w "$destino" ] || destino="$HOME/Applications"
   mkdir -p "$destino"
-  if pgrep -f "$destino/$APP_MAC/Contents/MacOS/" >/dev/null; then
+  # pgrep lee una expresión regular: el «+» va entre corchetes.
+  if pgrep -f "$destino/${APP_MAC//+/[+]}/Contents/MacOS/" >/dev/null; then
     fallar "La app está abierta. Ciérrala y vuelve a intentarlo."
   fi
   paso "Mac: instalando en $destino"
@@ -131,18 +132,22 @@ instalar_mac() {
   ditto "$TMP/$arq/$APP_MAC" "$nueva"
   # La anterior va a la Papelera, no se borra.
   if [ -e "$destino/$APP_MAC" ]; then
-    mv "$destino/$APP_MAC" "$HOME/.Trash/Gestor de Descargas $(date '+%Y-%m-%d %H.%M.%S').app"
+    mv "$destino/$APP_MAC" "$HOME/.Trash/Descarga+ $(date '+%Y-%m-%d %H.%M.%S').app"
   fi
   mv "$nueva" "$destino/$APP_MAC"
-  # Antes se llamaba así: se aparta para no dejar dos copias.
-  if [ -e "$destino/gestor_descargas.app" ]; then
-    mv "$destino/gestor_descargas.app" "$HOME/.Trash/gestor_descargas $(date '+%Y-%m-%d %H.%M.%S').app"
-  fi
+  # Nombres anteriores: se apartan para no dejar dos copias.
+  local antes
+  for antes in gestor_descargas "Gestor de Descargas"; do
+    if [ -e "$destino/$antes.app" ]; then
+      mv "$destino/$antes.app" "$HOME/.Trash/$antes $(date '+%Y-%m-%d %H.%M.%S').app"
+    fi
+  done
 }
 
 revisar_firma() {
   local proyecto="$PROYECTO/ios/Runner.xcodeproj/project.pbxproj"
-  if ! grep -q 'DEVELOPMENT_TEAM = [A-Z0-9]' "$proyecto" \
+  # La app y la extensión de "Compartir" necesitan equipo, en sus 3 variantes.
+  if [ "$(grep -c 'DEVELOPMENT_TEAM = [A-Z0-9]' "$proyecto")" -lt 6 ] \
       || grep -q 'com\.ejemplo\.' "$proyecto"; then
     echo "ERROR: Falta elegir tu equipo y tu identificador en Xcode."
     exit 3
@@ -195,7 +200,7 @@ crear_ipa() {
   flutter build ios --release --no-codesign
   mkdir -p "$SALIDA" "$TMP/ipa/Payload"
   ditto build/ios/iphoneos/Runner.app "$TMP/ipa/Payload/Runner.app"
-  local ipa="$SALIDA/GestorDescargas-$(version)-sin-firmar.ipa"
+  local ipa="$SALIDA/Descarga+-$(version)-sin-firmar.ipa"
   rm -f "$ipa"
   (cd "$TMP/ipa" && zip -qry "$ipa" Payload)
 }

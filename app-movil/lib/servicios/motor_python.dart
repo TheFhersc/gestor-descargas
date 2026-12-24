@@ -49,8 +49,15 @@ class MotorPython extends ChangeNotifier {
   String get plataforma => Plataforma.nombre;
 
   /// Arranca el motor. Idempotente: llamarlo dos veces no lo duplica.
-  Future<void> iniciar() async {
-    if (_enMarcha) return;
+  Future<void>? _inicio;
+
+  /// Quien llame mientras arranca espera al mismo arranque.
+  Future<void> iniciar() => _inicio ??= _arrancar().catchError((Object e) {
+        _inicio = null;
+        throw e;
+      });
+
+  Future<void> _arrancar() async {
     _enMarcha = true;
     _arrancado = Completer<void>();
 
@@ -100,7 +107,7 @@ class MotorPython extends ChangeNotifier {
       rethrow;
     }
 
-    await enviar({'cmd': 'estado'});
+    await _escribir({'cmd': 'estado'});
   }
 
   /// Lee el archivo de eventos a medida que el motor lo va escribiendo.
@@ -226,7 +233,11 @@ class MotorPython extends ChangeNotifier {
 
   /// Añade una orden al archivo que el motor vigila.
   Future<void> enviar(Map<String, dynamic> orden) async {
-    if (!_enMarcha) await iniciar();
+    await iniciar();
+    await _escribir(orden);
+  }
+
+  Future<void> _escribir(Map<String, dynamic> orden) async {
     await _entrada?.writeAsString(
       '${jsonEncode(orden)}\n',
       mode: FileMode.append,

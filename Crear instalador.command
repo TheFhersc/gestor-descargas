@@ -1,10 +1,10 @@
 #!/bin/bash
-# Doble clic una sola vez: crea «Gestor de Descargas - Instalar.app» en esta
+# Doble clic una sola vez: crea «Descarga+ - Instalar.app» en esta
 # carpeta. Repítelo si mueves la carpeta o cambia la mini app.
 set -euo pipefail
 
 RAIZ="$(cd "$(dirname "$0")" && pwd)"
-APP="$RAIZ/Gestor de Descargas - Instalar.app"
+APP="$RAIZ/Descarga+ - Instalar.app"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
@@ -35,7 +35,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <dict>
   <key>CFBundleExecutable</key><string>Instalador</string>
   <key>CFBundleIdentifier</key><string>local.gestor-descargas.instalar</string>
-  <key>CFBundleName</key><string>Instalar Gestor de Descargas</string>
+  <key>CFBundleName</key><string>Instalar Descarga+</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleIconFile</key><string>icono</string>
   <key>CFBundleShortVersionString</key><string>1.0</string>

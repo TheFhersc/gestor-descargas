@@ -16,6 +16,8 @@ import VideoToolbox
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
 
+    Compartidos.conectar(engineBridge.applicationRegistrar.messenger())
+
     let medios = FlutterMethodChannel(
       name: "gestor/medios",
       binaryMessenger: engineBridge.applicationRegistrar.messenger())

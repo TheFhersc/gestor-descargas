@@ -1,4 +1,4 @@
-# Gestor de Descargas
+# Descarga+
 
 App para Mac, iPhone y iPad que descarga video y audio de YouTube y otros
 sitios, usando [yt-dlp](https://github.com/yt-dlp/yt-dlp). Todo ocurre en el
@@ -10,6 +10,7 @@ Descarga solo contenido que tengas derecho a guardar.
 
 - Varias direcciones en cola, que se bajan de una en una. Puedes agregar más mientras descarga, quitarlas o reintentar.
 - Listas de reproducción: eliges qué videos entran en la cola.
+- En iPhone y iPad aparece en el menú **Compartir** de otras apps.
 - Carpeta a elegir en cada descarga, para separar por ejemplo música y videos.
 - Elección de calidad o solo audio.
 - Los últimos 5 descargados a la vista, y un historial de hasta 100.
@@ -18,7 +19,7 @@ Descarga solo contenido que tengas derecho a guardar.
 | | Mac | iPhone y iPad |
 |---|---|---|
 | Calidad máxima | La del video | 4K solo si el aparato decodifica AV1; si no, 1080p |
-| Carpeta | La que elijas | Archivos › Gestor Descargas |
+| Carpeta | La que elijas | Archivos › Descarga+ |
 
 ## Qué necesitas
 
@@ -43,7 +44,7 @@ cd gestor-descargas
 ## 2. Crear la app instaladora (una sola vez)
 
 Haz doble clic en **`Crear instalador.command`**. Aparece
-**Gestor de Descargas - Instalar.app** en la misma carpeta.
+**Descarga+ - Instalar.app** en la misma carpeta.
 
 - Si bajaste el proyecto como ZIP y macOS no deja abrirlo, ve a Ajustes del
   Sistema › Privacidad y seguridad y pulsa **Abrir de todos modos**.
@@ -83,6 +84,10 @@ Instaladores**). Si algo falla, **Ver el registro** muestra el motivo.
 4. En **Bundle Identifier** cambia `com.ejemplo.gestorDescargas` por uno tuyo,
    por ejemplo `com.tunombre.gestorDescargas`.
 
+5. Repite los pasos 2 a 4 con el objetivo **Compartir** (el del menú
+   Compartir). Su identificador debe ser el de la app más `.Compartir`, por
+   ejemplo `com.tunombre.gestorDescargas.Compartir`.
+
 Si falta este paso, la app instaladora avisa y ofrece abrir Xcode.
 
 Además, en cada aparato:
@@ -95,7 +100,7 @@ Además, en cada aparato:
 
 Con un Apple ID gratuito la app caduca a los 7 días: vuelve a instalarla.
 
-## Cómo se usa Gestor de Descargas
+## Cómo se usa Descarga+
 
 1. Pega una o varias direcciones, separadas con `;`.
 2. Elige la calidad (o **Solo audio**) y, en **Guardar en**, la carpeta. Ahí
@@ -109,6 +114,11 @@ Con un Apple ID gratuito la app caduca a los 7 días: vuelve a instalarla.
 SoundCloud y Bandcamp) se abren sus videos con casillas. Si el enlace es un
 video dentro de una lista, también puedes elegir **Solo este video**. Se leen
 como máximo los primeros 200.
+
+**Desde otra app (iPhone y iPad):** toca **Compartir** y elige **Descarga+**. En apps como TikTok, toca primero **Más** para abrir el menú de
+iOS. La app se abre y descarga con la última calidad y carpeta que usaste. Si no
+la ves, actívala en **Más** o **Editar acciones** de ese menú. Solo aparece
+donde la otra app ofrece el menú de iOS y entrega un enlace.
 
 La cola de espera se pierde si cierras la app.
 

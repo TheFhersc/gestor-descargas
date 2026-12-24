@@ -1,4 +1,4 @@
-// Ventana para compilar e instalar Gestor de Descargas.
+// Ventana para compilar e instalar Descarga+.
 // El trabajo lo hace instalar.sh; aquí solo se elige y se muestra el avance.
 import AppKit
 import SwiftUI
@@ -228,7 +228,7 @@ struct Ventana: View {
     VStack(alignment: .leading, spacing: 16) {
       HStack {
         VStack(alignment: .leading) {
-          Text("Gestor de Descargas \(modelo.version)").font(.title2.bold())
+          Text("Descarga+ \(modelo.version)").font(.title2.bold())
           Text("¿Qué quieres instalar?").foregroundStyle(.secondary)
         }
         Spacer()
@@ -279,7 +279,7 @@ struct Instalador: App {
   @NSApplicationDelegateAdaptor(Delegado.self) private var delegado
 
   var body: some Scene {
-    Window("Gestor de Descargas · Instalar", id: "principal") { Ventana() }
+    Window("Descarga+ · Instalar", id: "principal") { Ventana() }
       .windowResizability(.contentSize)
   }
 }

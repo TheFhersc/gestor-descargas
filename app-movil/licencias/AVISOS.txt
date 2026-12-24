@@ -1,4 +1,4 @@
-AVISOS DE LICENCIAS - Gestor de Descargas
+AVISOS DE LICENCIAS - Descarga+
 =========================================
 
 Esta app incluye y ejecuta como programas aparte ffmpeg y ffprobe 9.1,
