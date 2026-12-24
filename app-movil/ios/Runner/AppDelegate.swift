@@ -82,7 +82,7 @@ final class SegundoPlano {
         nueva.setTaskCompleted(success: true)
         return
       }
-      continua.progress.totalUnitCount = 100
+      continua.progress.totalUnitCount = 10000
       continua.expirationHandler = { [weak self] in
         DispatchQueue.main.async { self?.terminar() }
       }

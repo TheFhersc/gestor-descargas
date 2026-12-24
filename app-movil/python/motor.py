@@ -183,7 +183,7 @@ def opciones_base(destino, solo_audio, formato_audio, altura, hooks):
 
     opts = {
         "paths": {"home": str(destino), "temp": str(Path(destino) / ".temp")},
-        "outtmpl": {"default": "%(title).150B [%(extractor_key)s].%(ext)s"},
+        "outtmpl": {"default": "%(title).80B [%(extractor_key)s %(id).40B].%(ext)s"},
         "progress_hooks": hooks,
         "quiet": True,
         "no_warnings": True,
@@ -196,7 +196,7 @@ def opciones_base(destino, solo_audio, formato_audio, altura, hooks):
         "concurrent_fragment_downloads": 4,
         "noplaylist": True,
         "geo_bypass": True,
-        "trim_file_name": 120,
+        "trim_file_name": 180,
         "overwrites": False,
         # En movil los nombres viajan a Fotos y a apps de archivos que se
         # atragantan con caracteres raros, asi que se restringen siempre.
@@ -280,6 +280,59 @@ def cmd_sondear(orden):
            plataforma=info.get("extractor_key"),
            opciones=opciones,
            hay_audio=True)
+
+
+# =============================================================================
+#  LISTAS DE REPRODUCCION
+# =============================================================================
+
+TOPE_LISTA = 200  # los "Mix" de YouTube no tienen fin
+
+
+def videos_de(info):
+    """Los videos descargables de una lista ya leida: [{url, titulo}]."""
+    videos, vistos = [], set()
+    for e in info.get("entries") or []:
+        if not e:
+            continue
+        url = e.get("webpage_url") or e.get("url") or ""
+        titulo = e.get("title") or ""
+        # Fuera los privados o borrados y las entradas que son otra lista.
+        if (not url.startswith("http") or url in vistos
+                or titulo in ("[Private video]", "[Deleted video]")
+                or e.get("ie_key") == "YoutubeTab"):
+            continue
+        vistos.add(url)
+        videos.append({"url": url, "titulo": titulo or url})
+    return videos
+
+
+def cmd_listar(orden):
+    """Solo lee titulos y enlaces. Los eventos son propios: un "fatal" aqui se
+    lo llevaria el video que este bajando."""
+    ident = orden.get("id")
+    try:
+        # Sin preparar_ruta: la hizo "estado" al arrancar, y repetirla recarga
+        # los modulos en mitad de una descarga.
+        import yt_dlp
+        opts = {"quiet": True, "no_warnings": True, "skip_download": True,
+                "extract_flat": "in_playlist", "noplaylist": False,
+                "playlistend": TOPE_LISTA, "socket_timeout": 25}
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            info = ydl.extract_info(orden.get("url", ""), download=False)
+        videos = videos_de(info or {})
+        if not videos:
+            raise ValueError("La lista no tiene videos disponibles.")
+        emitir(evt="lista", id=ident, titulo=info.get("title") or "Lista",
+               videos=videos,
+               recortada=len(info.get("entries") or []) >= TOPE_LISTA)
+    except Exception as e:
+        texto = str(e)
+        if "does not exist" in texto or "private" in texto.lower():
+            causa = "La lista no existe o es privada."
+        else:
+            causa = nucleo.diagnosticar(e).get("causa") or texto
+        emitir(evt="lista_error", id=ident, causa=causa)
 
 
 # =============================================================================
@@ -493,6 +546,9 @@ def atender(orden):
         fusion.responder(orden)
     elif cmd == "salir":
         return False
+    elif cmd == "listar":
+        # En su propio hilo: se usa tambien mientras otra cosa esta bajando.
+        threading.Thread(target=cmd_listar, args=(orden,), daemon=True).start()
     elif cmd in ("sondear", "descargar", "actualizar", "revertir"):
         encolar(orden)
     else:

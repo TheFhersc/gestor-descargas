@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +9,7 @@ import 'package:serious_python/serious_python.dart';
 
 import 'historial.dart';
 import 'plataforma.dart';
+import 'listas.dart';
 
 /// Puente entre Flutter y el motor Python.
 ///
@@ -43,7 +43,8 @@ class MotorPython extends ChangeNotifier {
   /// turno y cuantos ya terminaron desde que empezo.
   int enEspera = 0;
   int hechos = 0;
-  int _avance = 0;
+  double _avance = 0; // de 0 a 10000
+  double? _restante;
   String? rutaFfmpeg;
   String get plataforma => Plataforma.nombre;
 
@@ -183,10 +184,16 @@ class MotorPython extends ChangeNotifier {
         final pct = e['pct'] as int?;
         if (pct == null) return;
         final total = hechos + 1 + enEspera;
-        // Sin retroceder cuando se agregan videos.
-        _avance = max(_avance, (hechos * 100 + pct) ~/ total);
+        // Lo que se avanza es la parte de lo que falta, asi la barra nunca
+        // retrocede ni se queda quieta al agregar muchos videos.
+        final restante = enEspera + 1 - pct / 100;
+        final antes = _restante;
+        if (antes != null && restante < antes) {
+          _avance += (10000 - _avance) * (antes - restante) / antes;
+        }
+        _restante = restante;
         await _medios.invokeMethod<void>('fondoProgreso', {
-          'porcentaje': _avance,
+          'porcentaje': _avance.round(),
           'texto': 'Video ${hechos + 1} de $total: $pct %',
         });
         break;
@@ -196,6 +203,7 @@ class MotorPython extends ChangeNotifier {
         // minimizada no esta permitido.
         if (enEspera > 0) return;
         _avance = 0;
+        _restante = null;
         await _medios.invokeMethod<void>('fondoFin');
         break;
     }
@@ -227,6 +235,35 @@ class MotorPython extends ChangeNotifier {
   }
 
   // --- Órdenes de alto nivel -------------------------------------------------
+
+  int _consulta = 0;
+
+  /// Titulos y enlaces de una lista. Falla con el motivo si no se pudo leer.
+  Future<ListaVideos> listar(String url) async {
+    final id = ++_consulta;
+    final respuesta = eventos
+        .firstWhere((e) =>
+            (e['evt'] == 'lista' || e['evt'] == 'lista_error') && e['id'] == id)
+        .timeout(const Duration(seconds: 90));
+    await enviar({'cmd': 'listar', 'id': id, 'url': url});
+    final Map<String, dynamic> e;
+    try {
+      e = await respuesta;
+    } on TimeoutException {
+      throw const ErrorDeLista('El sitio tardó demasiado en responder.');
+    }
+    if (e['evt'] == 'lista_error') {
+      throw ErrorDeLista(e['causa'] as String? ?? 'No se pudo leer la lista.');
+    }
+    return ListaVideos(
+      e['titulo'] as String? ?? 'Lista',
+      [
+        for (final v in e['videos'] as List)
+          (url: v['url'] as String, titulo: v['titulo'] as String),
+      ],
+      recortada: e['recortada'] == true,
+    );
+  }
 
   Future<void> sondear(String url) => enviar({'cmd': 'sondear', 'url': url});
 

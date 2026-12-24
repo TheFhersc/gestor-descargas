@@ -6,10 +6,12 @@ import 'package:provider/provider.dart';
 
 import '../modelos/descarga.dart';
 import '../servicios/carpetas.dart';
+import '../servicios/listas.dart';
 import '../servicios/motor_python.dart';
 import '../tema.dart';
 import '../widgets/lista_descargados.dart';
 import '../widgets/selector_carpeta.dart';
+import '../widgets/ventana_lista.dart';
 import 'ajustes.dart';
 import 'historial.dart';
 
@@ -32,6 +34,7 @@ class _PantallaInicioState extends State<PantallaInicio> {
   // La cola la lleva la app: al motor va una direccion por orden.
   Descarga? _activa;
   bool _cancelando = false;
+  bool _leyendo = false;
   int _bien = 0;
   int _mal = 0;
 
@@ -181,6 +184,7 @@ class _PantallaInicioState extends State<PantallaInicio> {
       return;
     }
 
+    // Todo se fija antes de esperar nada: cambiar los chips despues no afecta.
     final altura = _alturaElegida;
     final soloAudio = _soloAudio;
     final carpeta = _carpeta;
@@ -188,20 +192,38 @@ class _PantallaInicioState extends State<PantallaInicio> {
     final base = await Carpetas.base();
     if (!mounted) return;
 
+    void agregar(List<({String url, String? titulo})> videos) => _agregar(
+        videos, altura, soloAudio, carpeta, Carpetas.resolver(base, carpeta));
+
+    agregar([
+      for (final u in urls)
+        if (!esLista(u)) (url: u, titulo: null)
+    ]);
+    for (final enlace in urls.where(esLista)) {
+      await _abrirLista(enlace, agregar);
+      if (!mounted) return;
+    }
+  }
+
+  void _agregar(List<({String url, String? titulo})> videos, int? altura,
+      bool soloAudio, String carpeta, String destino) {
+    if (videos.isEmpty) return;
     var repetidas = 0;
     setState(() {
-      for (final url in urls) {
-        if (_descargas.any((d) => d.url == url && d.estado != 'error')) {
+      for (final v in videos) {
+        if (_descargas.any((d) => d.url == v.url && d.estado != 'error')) {
           repetidas++;
           continue;
         }
-        _descargas.removeWhere((d) => d.url == url);
+        _descargas.removeWhere((d) => d.url == v.url);
         _descargas.add(Descarga(
-          url: url,
+          url: v.url,
           altura: altura,
           soloAudio: soloAudio,
           carpeta: carpeta,
-        )..destino = Carpetas.resolver(base, carpeta));
+        )
+          ..destino = destino
+          ..titulo = v.titulo);
       }
     });
     if (repetidas > 0) {
@@ -210,6 +232,45 @@ class _PantallaInicioState extends State<PantallaInicio> {
           : '$repetidas direcciones ya estaban en la cola');
     }
     _siguiente();
+  }
+
+  /// Lee la lista y deja elegir que videos entran en la cola.
+  Future<void> _abrirLista(String enlace,
+      void Function(List<({String url, String? titulo})>) agregar) async {
+    final motor = context.read<MotorPython>();
+    final uno = soloElVideo(enlace);
+    setState(() => _leyendo = true);
+    ListaVideos? lista;
+    String? causa;
+    try {
+      lista = await motor.listar(enlace);
+    } on ErrorDeLista catch (e) {
+      causa = e.causa;
+    } catch (e) {
+      causa = 'No pude leer la lista: $e';
+    }
+    if (!mounted) return;
+    setState(() => _leyendo = false);
+
+    if (lista == null) {
+      // Un video dentro de una lista se puede bajar igual; una lista sola no.
+      if (uno != null) {
+        _avisar('No pude leer la lista; agrego solo ese video', error: true);
+        agregar([(url: uno, titulo: null)]);
+      } else {
+        _texto.text = _texto.text.isEmpty ? enlace : '${_texto.text};$enlace';
+        _avisar(causa!, error: true);
+      }
+      return;
+    }
+
+    final elegidos = await showDialog<List<({String url, String? titulo})>>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => VentanaLista(lista: lista!, soloEste: uno),
+    );
+    if (!mounted || elegidos == null) return;
+    agregar(elegidos);
   }
 
   /// Si el motor esta libre, le manda el primero en espera.
@@ -284,7 +345,9 @@ class _PantallaInicioState extends State<PantallaInicio> {
         altura: d.altura,
         soloAudio: d.soloAudio,
         carpeta: d.carpeta,
-      )..destino = d.destino);
+      )
+        ..destino = d.destino
+        ..titulo = d.titulo);
     });
     _siguiente();
   }
@@ -361,10 +424,12 @@ class _PantallaInicioState extends State<PantallaInicio> {
               const SizedBox(height: 16),
             ],
             FilledButton.icon(
-              onPressed: _descargar,
+              onPressed: _leyendo ? null : _descargar,
               icon:
                   Icon(_enMarcha ? Icons.add_rounded : Icons.download_rounded),
-              label: Text(_enMarcha ? 'Agregar a la cola' : 'Descargar'),
+              label: Text(_leyendo
+                  ? 'Leyendo la lista…'
+                  : (_enMarcha ? 'Agregar a la cola' : 'Descargar')),
             ),
             if (_descargas.isNotEmpty) ...[
               const SizedBox(height: 24),

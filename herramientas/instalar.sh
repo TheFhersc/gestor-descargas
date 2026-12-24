@@ -14,7 +14,7 @@ RAIZ="$(cd "$HERRAMIENTAS/.." && pwd)"
 PROYECTO="$RAIZ/app-movil"
 SALIDA="$RAIZ/Instaladores"
 DEPENDENCIAS=(-r yt-dlp==2026.12.12 -r pycryptodomex -r certifi -r yt-dlp-ejs==0.9.0)
-APP_MAC="gestor_descargas.app"
+APP_MAC="Gestor de Descargas.app"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
@@ -131,9 +131,13 @@ instalar_mac() {
   ditto "$TMP/$arq/$APP_MAC" "$nueva"
   # La anterior va a la Papelera, no se borra.
   if [ -e "$destino/$APP_MAC" ]; then
-    mv "$destino/$APP_MAC" "$HOME/.Trash/gestor_descargas $(date '+%Y-%m-%d %H.%M.%S').app"
+    mv "$destino/$APP_MAC" "$HOME/.Trash/Gestor de Descargas $(date '+%Y-%m-%d %H.%M.%S').app"
   fi
   mv "$nueva" "$destino/$APP_MAC"
+  # Antes se llamaba así: se aparta para no dejar dos copias.
+  if [ -e "$destino/gestor_descargas.app" ]; then
+    mv "$destino/gestor_descargas.app" "$HOME/.Trash/gestor_descargas $(date '+%Y-%m-%d %H.%M.%S').app"
+  fi
 }
 
 revisar_firma() {

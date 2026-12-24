@@ -9,6 +9,7 @@ Descarga solo contenido que tengas derecho a guardar.
 ## Qué hace
 
 - Varias direcciones en cola, que se bajan de una en una. Puedes agregar más mientras descarga, quitarlas o reintentar.
+- Listas de reproducción: eliges qué videos entran en la cola.
 - Carpeta a elegir en cada descarga, para separar por ejemplo música y videos.
 - Elección de calidad o solo audio.
 - Los últimos 5 descargados a la vista, y un historial de hasta 100.
@@ -103,6 +104,11 @@ Con un Apple ID gratuito la app caduca a los 7 días: vuelve a instalarla.
    cola**. La **✕** quita un video y **Cancelar todo** detiene la cola.
 4. Lo terminado aparece en **Descargados**; el icono del reloj muestra el
    historial. Quitar un video de la lista no borra el archivo.
+
+**Listas:** al pegar el enlace de una lista (YouTube, o un álbum o set de
+SoundCloud y Bandcamp) se abren sus videos con casillas. Si el enlace es un
+video dentro de una lista, también puedes elegir **Solo este video**. Se leen
+como máximo los primeros 200.
 
 La cola de espera se pierde si cierras la app.
 
