@@ -194,6 +194,8 @@ def opciones_base(destino, solo_audio, formato_audio, altura, hooks):
         "extractor_retries": 3,
         "socket_timeout": 30,
         "concurrent_fragment_downloads": 4,
+        # YouTube frena las peticiones grandes: se pide en trozos.
+        "http_chunk_size": 10 * 1024 * 1024,
         "noplaylist": True,
         "geo_bypass": True,
         "trim_file_name": 180,
